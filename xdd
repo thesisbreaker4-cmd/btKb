@@ -1,0 +1,37 @@
+#include <BleKeyboard.h>
+
+// Initialize the keyboard with a custom name
+BleKeyboard bleKeyboard("Debug Keyboard", "Espressif", 100);
+
+bool hasTyped = false;
+
+void setup() {
+  Serial.begin(115200);
+  Serial.println("Starting BLE work!");
+  bleKeyboard.begin(); // Start advertising the keyboard
+}
+
+void loop() {
+  // Check if a device is connected via Bluetooth
+  if(bleKeyboard.isConnected()) {
+    
+    // Only type once per connection for debugging
+    if(!hasTyped) {
+      Serial.println("Device connected! Typing 'Hello World'...");
+      
+      // Small delay to ensure the OS is ready to receive input
+      delay(2000); 
+      
+      bleKeyboard.print("Hello World");
+      bleKeyboard.write(KEY_RETURN); // Press Enter
+      
+      hasTyped = true;
+    }
+  } else {
+    // Reset the flag if the device disconnects so it can type again on reconnect
+    if(hasTyped) {
+      Serial.println("Device disconnected.");
+      hasTyped = false;
+    }
+  }
+}
